@@ -1,0 +1,1134 @@
+/* ==========================================================================
+   拾卷 · Card Reveal, 3D Flip Stage, Holographic Foil & Vermilion Seal
+   ========================================================================== */
+
+@property --foil-wipe {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: -8%;
+}
+
+/* ---------- 3D Flip Stage & Shared Sizing ---------- */
+.card-flip-stage {
+  --flip-duration: 480ms;
+  --aura: #c9b996;
+  --aura-soft: rgba(201, 185, 150, 0.24);
+  position: relative;
+  width: min(100%, 330px);
+  margin-inline: auto;
+  perspective: 1150px;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.card-flip-stage[data-rarity="N"].is-snappy {
+  --flip-duration: 180ms;
+}
+.card-flip-stage[data-rarity="R"].is-snappy {
+  --flip-duration: 240ms;
+}
+.card-flip-stage[data-rarity="SR"] {
+  --flip-duration: 420ms;
+}
+.card-flip-stage[data-rarity="SSR"] {
+  --flip-duration: 560ms;
+}
+.card-flip-stage[data-rarity="UR"] {
+  --flip-duration: 620ms;
+}
+
+.card-flip-stage[data-rarity="R"] {
+  --aura: #7ec4ee;
+  --aura-soft: rgba(126, 196, 238, 0.34);
+}
+.card-flip-stage[data-rarity="SR"] {
+  --aura: #b88ef2;
+  --aura-soft: rgba(184, 142, 242, 0.42);
+}
+.card-flip-stage[data-rarity="SSR"] {
+  --aura: #f4c464;
+  --aura-soft: rgba(244, 196, 100, 0.54);
+}
+.card-flip-stage[data-rarity="UR"] {
+  --aura: #ff82c4;
+  --aura-soft: rgba(255, 114, 186, 0.54);
+}
+
+/* Luminous outer prismatic rainbow halo behind UR cards (Image 1 craft) */
+.card-flip-stage[data-rarity="UR"]::before {
+  content: "";
+  position: absolute;
+  inset: -5% -16%;
+  z-index: -1;
+  border-radius: 44%;
+  pointer-events: none;
+  background: conic-gradient(from var(--ur-spin, 0deg), #ff3d7f, #ffb300, #22d39a, #2f9bff, #a855f7, #ff3d7f);
+  filter: blur(22px);
+  opacity: 0.66;
+  transition: opacity 420ms ease;
+}
+.card-flip-stage[data-rarity="UR"]:not(.is-flipped):not(.is-instant)::before {
+  opacity: 0.34;
+}
+
+/* Instant revisit mode (switching back to an already-revealed slot in the 5-card tray) */
+.card-flip-stage.is-instant .card-flipper {
+  transform: none;
+  transform-style: flat;
+  animation: none !important;
+  will-change: auto;
+}
+
+.card-flip-stage.is-instant .card-face.card-back {
+  display: none;
+  pointer-events: none;
+}
+
+.card-flip-stage.is-instant .card-face.card-front {
+  transform: none;
+  pointer-events: auto;
+  perspective: 950px;
+}
+
+.card-flip-stage.is-instant .character-card .card-copy .talents > *,
+.card-flip-stage.is-instant .trait-chart .trait-rare b {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.card-flip-stage.is-instant .character-card .card-copy .talents > :not([data-grade="UR"]),
+.card-flip-stage.is-instant .trait-chart .trait-rare b:not(.UR) {
+  animation: none !important;
+}
+
+.card-flip-stage.is-instant .character-card .new-seal {
+  opacity: 1 !important;
+  transform: rotate(-9deg) !important;
+  animation: none !important;
+}
+
+.card-flipper {
+  position: relative;
+  display: grid;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  will-change: transform;
+}
+
+.card-flip-stage.is-flipped .card-flipper {
+  transform: rotateY(0deg);
+}
+
+.card-flip-stage.flip-settled .card-flipper {
+  transform: none;
+  transform-style: flat;
+  animation: none;
+  will-change: auto;
+}
+
+.card-face {
+  grid-area: 1 / 1;
+  width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: flat;
+}
+
+.card-face.card-front {
+  transform: rotateY(0deg) translateZ(0.5px);
+  pointer-events: none;
+}
+
+.card-flip-stage.is-flipped .card-face.card-front {
+  pointer-events: auto;
+}
+
+.card-flip-stage.flip-settled .card-face.card-front {
+  transform: none;
+  perspective: 950px;
+}
+
+.card-face.card-front > .character-card {
+  width: 100%;
+}
+
+/* Suppress legacy style.css land/drift animations and keep front face flat until flip settles */
+.card-flip-stage .character-card {
+  animation: none;
+}
+
+.card-flip-stage:not(.flip-settled) .character-card {
+  transform: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ---------- Ornate 「拾卷」 Traditional Lacquer-Navy & Gold Card Back ---------- */
+.card-face.card-back {
+  position: relative;
+  align-self: stretch;
+  justify-self: stretch;
+  min-height: 100%;
+  border-radius: 10px;
+  padding: 9px;
+  transform: rotateY(180deg) translateZ(0.5px);
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    repeating-linear-gradient(45deg, rgba(235, 203, 138, 0.03) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, rgba(235, 203, 138, 0.03) 0 1px, transparent 1px 7px),
+    radial-gradient(ellipse at 50% 42%, #1f3856 0%, #102136 58%, #081220 100%);
+  border: 1.5px solid #cba662;
+  box-shadow:
+    inset 0 0 0 2px rgba(246, 217, 152, 0.25),
+    inset 0 0 28px rgba(4, 10, 20, 0.72),
+    0 0 24px var(--aura-soft),
+    0 18px 38px rgba(4, 8, 18, 0.65);
+}
+
+.card-face.card-back.is-interactive {
+  cursor: pointer;
+}
+
+.card-flip-stage.is-flipped .card-face.card-back {
+  pointer-events: none;
+}
+
+.card-flip-stage.flip-settled .card-face.card-back {
+  visibility: hidden;
+}
+
+.card-back.R {
+  border-color: #93c9e8;
+}
+.card-back.SR {
+  border-color: #c7a4ec;
+}
+.card-back.SSR {
+  border-color: #f3c874;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 218, 138, 0.055) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, rgba(255, 218, 138, 0.045) 0 1px, transparent 1px 7px),
+    radial-gradient(ellipse at 50% 42%, #2c384b 0%, #172336 56%, #0c1422 100%);
+}
+.card-back.UR {
+  border-color: #f4c6de;
+  background:
+    radial-gradient(circle at 26% 24%, rgba(154, 232, 224, 0.16), transparent 44%),
+    radial-gradient(circle at 76% 74%, rgba(242, 168, 210, 0.17), transparent 46%),
+    repeating-linear-gradient(45deg, rgba(255, 230, 188, 0.05) 0 1px, transparent 1px 7px),
+    radial-gradient(ellipse at 50% 44%, #26294a 0%, #131b32 58%, #0a1021 100%);
+}
+
+.card-back-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  border: 1px solid rgba(226, 190, 120, 0.52);
+  box-shadow: inset 0 0 0 3px rgba(10, 21, 36, 0.62), inset 0 0 0 4px rgba(226, 190, 120, 0.22);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.card-back-corners {
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+}
+
+.card-back-corners i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid rgba(236, 200, 128, 0.68);
+}
+
+.card-back-corners i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.card-back-corners i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.card-back-corners i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.card-back-corners i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+
+.card-back-astrolabe {
+  position: absolute;
+  width: min(82%, 232px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 196, 128, 0.34);
+  background:
+    repeating-conic-gradient(from 0deg, rgba(238, 205, 138, 0.44) 0deg 0.6deg, transparent 0.6deg 10deg),
+    repeating-conic-gradient(from 0deg, rgba(246, 220, 162, 0.56) 0deg 1.1deg, transparent 1.1deg 45deg);
+  mask-image: radial-gradient(circle, transparent 0 56%, #000 56.5% 58.5%, transparent 59% 68%, #000 68.5% 74%, transparent 74.5% 96%, #000 96.5% 100%);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 56%, #000 56.5% 58.5%, transparent 59% 68%, #000 68.5% 74%, transparent 74.5% 96%, #000 96.5% 100%);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.card-back-ring {
+  position: absolute;
+  width: min(56%, 158px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed rgba(235, 198, 130, 0.42);
+  box-shadow: 0 0 18px var(--aura-soft), inset 0 0 18px var(--aura-soft);
+  pointer-events: none;
+}
+
+.card-back-medallion {
+  position: relative;
+  z-index: 2;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 32%, #243b59, #0e1d31 72%);
+  border: 1.5px solid #e6be73;
+  box-shadow:
+    0 0 0 4px rgba(13, 27, 45, 0.85),
+    0 0 0 5.5px rgba(230, 190, 115, 0.5),
+    0 0 22px var(--aura-soft),
+    inset 0 2px 10px rgba(255, 227, 162, 0.24);
+}
+
+.card-back-seal {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #c2422d, #982919 72%, #7f1e11);
+  color: #fff2ce;
+  border: 1px solid #f2c883;
+  outline: 1px solid rgba(255, 232, 186, 0.65);
+  outline-offset: -4px;
+  font: 700 1.28rem/1 var(--serif);
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  text-shadow: 0 1px 2px rgba(48, 10, 4, 0.65);
+  box-shadow: inset 0 1px 3px rgba(255, 214, 152, 0.32), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.card-back-motto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 0.66rem/1 var(--serif);
+  letter-spacing: 0.28em;
+  color: rgba(242, 212, 154, 0.78);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.card-back-motto.top { top: 22px; }
+.card-back-motto.bottom { bottom: 22px; font-family: Georgia, var(--serif); letter-spacing: 0.22em; }
+
+.card-back-shimmer {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 34%, rgba(255, 236, 186, 0.24) 48%, rgba(255, 250, 232, 0.42) 50%, rgba(255, 236, 186, 0.18) 54%, transparent 66%);
+}
+
+.card-back.SR .card-back-shimmer {
+  background: linear-gradient(112deg, transparent 32%, rgba(190, 148, 250, 0.26) 46%, rgba(252, 238, 255, 0.46) 50%, rgba(176, 134, 240, 0.22) 56%, transparent 68%);
+}
+.card-back.SSR .card-back-shimmer {
+  background: linear-gradient(112deg, transparent 28%, rgba(242, 184, 72, 0.34) 44%, rgba(255, 248, 206, 0.64) 50%, rgba(234, 174, 62, 0.32) 57%, transparent 70%);
+}
+.card-back.UR .card-back-shimmer {
+  background: linear-gradient(112deg, transparent 22%, rgba(146, 234, 232, 0.36) 36%, rgba(212, 176, 255, 0.42) 45%, rgba(255, 244, 198, 0.62) 51%, rgba(248, 174, 214, 0.38) 59%, transparent 74%);
+}
+
+/* ---------- Character Card: 3D Pointer Tilt, Foil & Specular Glare ---------- */
+.character-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  --holo: 0;
+  --holo-strength: 0.45;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: box-shadow 260ms ease;
+}
+
+.character-card.is-tilting {
+  animation: none !important;
+  transform: perspective(950px) rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--holo, 0) * 0.015));
+  will-change: transform;
+  box-shadow:
+    inset 0 0 0 2px #ffe9b378,
+    2px 4px 0 var(--rimdark),
+    0 22px 46px rgba(5, 8, 20, 0.62);
+}
+
+/* Avoid double perspective when .card-face.card-front provides perspective: 950px */
+.card-flip-stage.flip-settled .character-card.is-tilting {
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--holo, 0) * 0.015));
+}
+
+.character-card.R { --holo-strength: 0.56; }
+.character-card.SR { --holo-strength: 0.68; }
+.character-card.SSR {
+  --holo-strength: 0.86;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 237, 178, 0.66),
+    2px 3px 0 var(--rimdark),
+    0 0 24px rgba(240, 186, 86, 0.34),
+    0 18px 38px rgba(6, 8, 18, 0.58);
+}
+.character-card.UR {
+  --holo-strength: 0.96;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 2px 0 rgba(126, 86, 178, 0.78),
+    0 0 28px rgba(255, 110, 180, 0.38),
+    0 0 50px rgba(72, 224, 214, 0.26),
+    0 16px 34px rgba(32, 20, 48, 0.34);
+}
+
+/* Holographic refraction layer */
+.card-holo,
+.card-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.card-holo {
+  z-index: 3;
+  opacity: calc(var(--holo, 0) * var(--holo-strength, 0.45));
+}
+
+/* N: warm parchment light shift */
+.character-card.N .card-holo {
+  background:
+    radial-gradient(circle 220px at var(--mx) var(--my), rgba(255, 249, 226, 0.34), transparent 68%),
+    linear-gradient(122deg, transparent 22%, rgba(255, 244, 212, 0.20) 50%, transparent 78%);
+}
+
+/* R: faint cerulean gloss */
+.character-card.R .card-holo {
+  background:
+    radial-gradient(circle 200px at var(--mx) var(--my), rgba(114, 190, 242, 0.24), transparent 66%),
+    linear-gradient(118deg, transparent 26%, rgba(112, 188, 240, 0.20) 46%, rgba(226, 246, 255, 0.28) 51%, transparent 66%);
+  background-size: 100% 100%, 220% 220%;
+  background-position: 0 0, calc(100% - var(--mx)) calc(100% - var(--my));
+}
+
+/* SR: soft amethyst pearlescent glare */
+.character-card.SR .card-holo {
+  background:
+    radial-gradient(circle 210px at var(--mx) var(--my), rgba(170, 126, 242, 0.24), rgba(242, 198, 252, 0.14) 44%, transparent 70%),
+    linear-gradient(124deg, transparent 20%, rgba(154, 114, 232, 0.22) 40%, rgba(252, 230, 255, 0.34) 50%, rgba(138, 116, 216, 0.22) 60%, transparent 78%);
+  background-size: 100% 100%, 240% 240%;
+  background-position: 0 0, calc(100% - var(--mx)) calc(100% - var(--my));
+}
+
+/* SSR: warm brushed gold-leaf diagonal foil & bright rim gleam */
+.character-card.SSR .card-holo {
+  background:
+    repeating-linear-gradient(126deg, rgba(196, 138, 36, 0.08) 0 1.5px, transparent 1.5px 5.5px),
+    linear-gradient(122deg, transparent 14%, rgba(206, 144, 38, 0.22) 33%, rgba(255, 244, 192, 0.44) 49%, rgba(228, 168, 56, 0.26) 62%, transparent 82%),
+    radial-gradient(circle 220px at var(--mx) var(--my), rgba(255, 246, 202, 0.34), transparent 65%);
+  background-size: 100% 100%, 240% 240%, 100% 100%;
+  background-position: 0 0, calc(110% - var(--mx) * 1.2) calc(110% - var(--my) * 1.2), 0 0;
+}
+
+/* UR: prismatic mother-of-pearl / iridescent celadon-rose-gold holo refraction */
+.character-card.UR .card-holo {
+  background:
+    repeating-linear-gradient(-48deg, rgba(255, 255, 255, 0.09) 0 1.5px, transparent 1.5px 5px),
+    linear-gradient(
+      128deg,
+      transparent 10%,
+      rgba(96, 216, 208, 0.28) 24%,
+      rgba(176, 136, 248, 0.27) 38%,
+      rgba(255, 232, 152, 0.34) 50%,
+      rgba(246, 144, 196, 0.28) 63%,
+      rgba(116, 202, 246, 0.26) 76%,
+      transparent 90%
+    ),
+    radial-gradient(circle 230px at var(--mx) var(--my), rgba(255, 248, 254, 0.34), transparent 64%);
+  background-size: 100% 100%, 260% 260%, 100% 100%;
+  background-position: 0 0, calc(115% - var(--mx) * 1.3) calc(115% - var(--my) * 1.3), 0 0;
+}
+
+/* Directional specular hotspot + rim gleam */
+.card-glare {
+  z-index: 4;
+  opacity: calc(var(--holo, 0) * 0.85);
+  background: radial-gradient(
+    circle 180px at var(--mx) var(--my),
+    rgba(255, 252, 238, 0.24) 0%,
+    rgba(255, 244, 214, 0.08) 42%,
+    transparent 72%
+  );
+  box-shadow: inset 0 0 0 1.5px rgba(255, 244, 210, calc(var(--holo, 0) * 0.42));
+}
+
+.character-card.SSR .card-glare {
+  background: radial-gradient(
+    circle 195px at var(--mx) var(--my),
+    rgba(255, 248, 210, 0.36) 0%,
+    rgba(246, 198, 98, 0.14) 44%,
+    transparent 72%
+  );
+  box-shadow: inset 0 0 0 2px rgba(255, 234, 160, calc(0.32 + var(--holo, 0) * 0.55));
+}
+
+.character-card.UR .card-glare {
+  background: radial-gradient(
+    circle 210px at var(--mx) var(--my),
+    rgba(255, 250, 255, 0.38) 0%,
+    rgba(196, 238, 244, 0.15) 38%,
+    rgba(248, 196, 224, 0.11) 56%,
+    transparent 74%
+  );
+  box-shadow: inset 0 0 0 2px rgba(255, 238, 248, calc(0.36 + var(--holo, 0) * 0.55));
+}
+
+/* ---------- First-Collection Vermilion Seal ("新藏") ---------- */
+.new-seal {
+  position: absolute;
+  top: 30px;
+  right: 18px;
+  z-index: 6;
+  min-width: 38px;
+  height: 32px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 3px;
+  background: radial-gradient(circle at 32% 26%, #ce4632, #aa2f1e 72%, #8e2113);
+  color: #fff4dd;
+  border: 1.5px solid #8a1f12;
+  outline: 1px solid rgba(252, 224, 184, 0.72);
+  outline-offset: -3.5px;
+  font: 700 0.76rem/1 var(--serif);
+  letter-spacing: 0.08em;
+  text-indent: 0.08em;
+  text-shadow: 0 1px 1px rgba(64, 12, 4, 0.55);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 214, 162, 0.28),
+    0 2px 7px rgba(64, 14, 6, 0.42);
+  transform: rotate(-9deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.new-seal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(135deg, rgba(255, 236, 206, 0.07) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+
+/* ---------- Motion & Entrance Choreography ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Anticipation pulses on unflipped card-back */
+  .card-flip-stage:not(.is-flipped) .card-back {
+    animation: card-back-pulse 2s ease-in-out infinite;
+  }
+  .card-flip-stage[data-rarity="SSR"]:not(.is-flipped) .card-back {
+    animation: card-back-pulse-ssr 1.45s ease-in-out infinite;
+  }
+  .card-flip-stage[data-rarity="UR"]:not(.is-flipped) .card-back {
+    animation: card-back-pulse-ur 1.7s ease-in-out infinite;
+  }
+  .card-flip-stage:not(.is-flipped) .card-back-astrolabe {
+    animation: back-astrolabe-spin 26s linear infinite;
+  }
+  .card-flip-stage:not(.is-flipped) .card-back-shimmer {
+    animation: back-shimmer-pass 2.1s ease-in-out infinite;
+  }
+
+  /* 3D flip animation — brisk & zero-wobble for snappy N/R, grand for SR/SSR/UR */
+  .card-flip-stage.is-flipped .card-flipper {
+    animation: card-flip-reveal var(--flip-duration, 460ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .card-flip-stage.is-snappy.is-flipped .card-flipper {
+    animation: card-flip-snappy var(--flip-duration, 180ms) cubic-bezier(0.18, 0.92, 0.32, 1) both;
+  }
+  .card-flip-stage.is-snappy[data-rarity="R"].is-flipped .card-flipper {
+    animation: card-flip-snappy-r var(--flip-duration, 240ms) cubic-bezier(0.18, 0.92, 0.32, 1) both;
+  }
+  .card-flip-stage[data-rarity="SSR"].is-flipped .card-flipper,
+  .card-flip-stage[data-rarity="UR"].is-flipped .card-flipper {
+    animation: card-flip-reveal-grand var(--flip-duration, 600ms) cubic-bezier(0.2, 0.98, 0.32, 1) both;
+  }
+  .card-flip-stage.is-instant .card-face.card-front {
+    animation: card-instant-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+  .card-flip-stage.is-snappy[data-rarity="R"].is-flipped .character-card.R {
+    box-shadow:
+      inset 0 0 0 2px #d8f1ff88,
+      2px 3px 0 var(--rimdark),
+      0 0 22px rgba(102, 182, 238, 0.44),
+      0 14px 30px rgba(14, 24, 38, 0.38);
+  }
+
+  .card-flip-stage[data-rarity="UR"]::before {
+    animation: ur-halo-spin 9s linear infinite;
+  }
+
+  /* Resume gentle idle drift on settled front card when not tilting */
+  .card-flip-stage:not(.flip-settled):not(.is-instant) .character-card,
+  .card-flip-stage:not(.flip-settled):not(.is-instant) .character-card.card-entered,
+  .card-flip-stage:not(.flip-settled):not(.is-instant) .character-card.UR.card-entered {
+    animation: none;
+  }
+  .card-flip-stage.flip-settled .character-card:not(.is-tilting):not(.N),
+  .card-flip-stage.is-instant .character-card:not(.is-tilting):not(.N) {
+    animation: card-drift 7.2s ease-in-out infinite;
+  }
+  .card-flip-stage.flip-settled .character-card.UR:not(.is-tilting),
+  .card-flip-stage.is-instant .character-card.UR:not(.is-tilting) {
+    animation:
+      card-drift 7.2s ease-in-out infinite,
+      ur-rim-shimmer 4.6s ease-in-out infinite,
+      ur-rim-flow 6.5s ease-in-out infinite;
+  }
+
+  /* Sync legacy ::after sheen sweep to card entrance instead of mount */
+  .character-card::after {
+    z-index: 5;
+  }
+  .character-card.card-deferred::after,
+  .card-flip-stage:not(.is-flipped):not(.is-instant) .character-card::after {
+    animation: none;
+    opacity: 0;
+  }
+  .character-card.card-entered::after {
+    animation: card-sheen 2.4s 180ms ease-in-out 1 both;
+  }
+  .character-card.N.card-entered::after {
+    animation: none;
+  }
+  .character-card.R.card-entered::after {
+    animation-duration: 1.3s;
+  }
+  .character-card.SR.card-entered::after {
+    animation-duration: 1.7s;
+  }
+  .character-card.SSR.card-entered::after {
+    animation-duration: 2.1s;
+  }
+  .character-card.UR.card-entered::after,
+  .card-flip-stage.is-instant .character-card.UR::after {
+    animation: card-ur-sheen 4.4s 240ms ease-in-out infinite;
+  }
+
+  /* Standalone UR subtle shimmering prismatic rim glow (outside flip stage) */
+  .character-card.UR.card-entered:not(.is-tilting) {
+    animation:
+      land 0.42s cubic-bezier(0.2, 0.82, 0.3, 1) both,
+      card-drift 6.8s 0.42s ease-in-out infinite,
+      ur-rim-shimmer 4.6s 0.42s ease-in-out infinite,
+      ur-rim-flow 6.5s 0.42s ease-in-out infinite;
+  }
+  .card-flip-stage:not(.flip-settled):not(.is-instant) .character-card.UR.card-entered:not(.is-tilting) {
+    animation: none;
+  }
+  .card-flip-stage.flip-settled .character-card.UR.card-entered:not(.is-tilting),
+  .card-flip-stage.is-instant .character-card.UR.card-entered:not(.is-tilting) {
+    animation:
+      card-drift 7.2s ease-in-out infinite,
+      ur-rim-shimmer 4.6s ease-in-out infinite,
+      ur-rim-flow 6.5s ease-in-out infinite;
+  }
+  .character-card.UR.card-entered.is-tilting {
+    animation: none !important;
+  }
+
+  /* Rare stat badge pop on chart completion — keep UR badge rainbow flow continuous */
+  .trait-chart.chart-deferred .trait-rare b,
+  .trait-chart.chart-animating .trait-rare b {
+    opacity: 0;
+    transform: scale(0.25);
+    animation: none;
+  }
+  .trait-chart.chart-complete .trait-rare b {
+    animation:
+      rare-badge-pop 420ms cubic-bezier(0.22, 1.56, 0.36, 1) both,
+      rare-glint 2s 450ms ease-in-out 2;
+  }
+  .trait-chart.chart-complete .trait-rare b.attr-badge.UR {
+    animation:
+      rare-badge-pop 420ms cubic-bezier(0.22, 1.56, 0.36, 1) both,
+      ur-chip-flow 2.8s linear infinite;
+  }
+
+  /* Staggered talents & "全部天赋 / 人物档案" pop-in — preserve continuous UR rainbow flow */
+  .character-card.card-deferred .card-copy .talents > * {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+  .character-card.card-entered .card-copy .talents > * {
+    animation: talent-stagger-pop 240ms calc(35ms + var(--i, 0) * 38ms) cubic-bezier(0.22, 1.28, 0.36, 1) both;
+  }
+  .character-card.card-entered .card-copy .talents > .talent[data-grade="UR"] {
+    animation:
+      talent-stagger-pop 240ms calc(35ms + var(--i, 0) * 38ms) cubic-bezier(0.22, 1.28, 0.36, 1) both,
+      ur-chip-flow 3.4s calc(var(--i, 0) * -0.85s) linear infinite;
+  }
+  .card-flip-stage.is-snappy .character-card.card-entered .card-copy .talents > * {
+    animation: talent-stagger-pop 150ms calc(16ms + var(--i, 0) * 20ms) cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+  .card-flip-stage.is-snappy .character-card.card-entered .card-copy .talents > .talent[data-grade="UR"] {
+    animation:
+      talent-stagger-pop 150ms calc(16ms + var(--i, 0) * 20ms) cubic-bezier(0.22, 1.2, 0.36, 1) both,
+      ur-chip-flow 3.4s calc(var(--i, 0) * -0.85s) linear infinite;
+  }
+
+  /* First-collection vermilion seal stamp slam */
+  .character-card .new-seal {
+    opacity: 0;
+    transform: scale(2.3) rotate(-18deg);
+  }
+  .character-card .new-seal.is-stamping,
+  .character-card .new-seal.is-stamped {
+    animation: seal-slam 340ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+  .card-flip-stage.is-snappy .character-card .new-seal.is-stamping,
+  .card-flip-stage.is-snappy .character-card .new-seal.is-stamped {
+    animation: seal-slam 240ms cubic-bezier(0.2, 0.92, 0.3, 1) both;
+  }
+
+  @keyframes card-back-pulse {
+    0%, 100% {
+      box-shadow:
+        inset 0 0 0 2px rgba(246, 217, 152, 0.24),
+        inset 0 0 28px rgba(4, 10, 20, 0.72),
+        0 0 18px var(--aura-soft),
+        0 18px 36px rgba(4, 8, 18, 0.65);
+    }
+    50% {
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 232, 174, 0.42),
+        inset 0 0 22px rgba(4, 10, 20, 0.6),
+        0 0 34px var(--aura),
+        0 20px 42px rgba(4, 8, 18, 0.72);
+    }
+  }
+
+  @keyframes card-back-pulse-ssr {
+    0%, 100% {
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 224, 144, 0.38),
+        inset 0 0 26px rgba(28, 18, 6, 0.65),
+        0 0 26px rgba(244, 196, 100, 0.45),
+        0 18px 38px rgba(4, 8, 18, 0.68);
+    }
+    50% {
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 245, 198, 0.76),
+        inset 0 0 20px rgba(244, 196, 100, 0.22),
+        0 0 46px rgba(250, 205, 104, 0.82),
+        0 0 72px rgba(235, 166, 62, 0.34),
+        0 20px 42px rgba(4, 8, 18, 0.72);
+    }
+  }
+
+  @keyframes card-back-pulse-ur {
+    0%, 100% {
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 234, 246, 0.48),
+        inset 0 0 24px rgba(20, 16, 40, 0.66),
+        0 0 32px rgba(243, 179, 214, 0.65),
+        0 0 60px rgba(146, 228, 226, 0.34),
+        0 18px 40px rgba(4, 8, 18, 0.7);
+    }
+    50% {
+      box-shadow:
+        inset 0 0 0 2px rgba(212, 248, 246, 0.78),
+        inset 0 0 22px rgba(236, 178, 232, 0.24),
+        0 0 48px rgba(154, 234, 230, 0.78),
+        0 0 82px rgba(244, 172, 212, 0.48),
+        0 20px 44px rgba(4, 8, 18, 0.74);
+    }
+  }
+
+  @keyframes back-astrolabe-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes back-shimmer-pass {
+    0% { opacity: 0; transform: translateX(-52%); }
+    35%, 62% { opacity: 0.85; }
+    100% { opacity: 0; transform: translateX(52%); }
+  }
+
+  @keyframes card-instant-in {
+    0% {
+      opacity: 0.25;
+      transform: translateY(6px) scale(0.985);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes card-flip-snappy {
+    0% {
+      transform: rotateY(140deg) translateY(10px) scale(0.94);
+    }
+    62% {
+      transform: rotateY(14deg) translateY(-2px) scale(1.012);
+    }
+    100% {
+      transform: rotateY(0deg) translateY(0) scale(1);
+    }
+  }
+
+  @keyframes card-flip-snappy-r {
+    0% {
+      transform: rotateY(168deg) translateY(12px) scale(0.93);
+    }
+    55% {
+      transform: rotateY(32deg) translateZ(22px) scale(1.028);
+    }
+    86% {
+      transform: rotateY(-3deg) translateZ(6px) scale(1.006);
+    }
+    100% {
+      transform: rotateY(0deg) translateZ(0) scale(1);
+    }
+  }
+
+  @keyframes card-flip-reveal {
+    0% {
+      transform: rotateY(180deg) scale(0.95) translateZ(0px);
+    }
+    24% {
+      transform: rotateY(152deg) scale(1.025) translateZ(30px) rotateZ(-1.4deg);
+    }
+    54% {
+      transform: rotateY(62deg) scale(1.055) translateZ(48px) rotateZ(1deg);
+    }
+    82% {
+      transform: rotateY(-4.5deg) scale(1.012) translateZ(12px) rotateZ(-0.3deg);
+    }
+    100% {
+      transform: rotateY(0deg) scale(1) translateZ(0px) rotateZ(0deg);
+    }
+  }
+
+  @keyframes card-flip-reveal-grand {
+    0% {
+      transform: rotateY(180deg) scale(0.93) translateZ(0px);
+    }
+    24% {
+      transform: rotateY(156deg) scale(1.04) translateZ(40px) rotateZ(-2deg);
+    }
+    54% {
+      transform: rotateY(64deg) scale(1.075) translateZ(64px) rotateZ(1.4deg);
+    }
+    82% {
+      transform: rotateY(-6deg) scale(1.02) translateZ(16px) rotateZ(-0.4deg);
+    }
+    100% {
+      transform: rotateY(0deg) scale(1) translateZ(0px) rotateZ(0deg);
+    }
+  }
+
+  @keyframes card-ur-sheen {
+    0%, 42% {
+      opacity: 0;
+      transform: translateX(-62%);
+    }
+    62% {
+      opacity: 0.52;
+    }
+    88%, 100% {
+      opacity: 0;
+      transform: translateX(68%);
+    }
+  }
+
+  @keyframes ur-rim-shimmer {
+    0%, 100% {
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.94),
+        0 2px 0 rgba(126, 86, 178, 0.78),
+        0 0 28px rgba(255, 110, 180, 0.4),
+        0 0 50px rgba(72, 224, 214, 0.26),
+        0 16px 34px rgba(32, 20, 48, 0.34);
+    }
+    50% {
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 2px 0 rgba(112, 134, 204, 0.82),
+        0 0 34px rgba(68, 226, 208, 0.48),
+        0 0 58px rgba(255, 188, 92, 0.34),
+        0 18px 38px rgba(32, 20, 48, 0.38);
+    }
+  }
+
+  @keyframes rare-badge-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.25) rotate(-14deg);
+    }
+    58% {
+      opacity: 1;
+      transform: scale(1.32) rotate(5deg);
+      box-shadow: 0 0 10px rgba(78, 145, 228, 0.82);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      box-shadow: 0 0 0 transparent;
+    }
+  }
+
+  @keyframes talent-stagger-pop {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.86);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes seal-slam {
+    0% {
+      opacity: 0;
+      transform: scale(2.3) rotate(-18deg);
+      filter: blur(1.4px);
+    }
+    30% {
+      opacity: 0.96;
+      transform: scale(1.72) rotate(-14deg);
+      filter: blur(0.35px);
+    }
+    67% {
+      opacity: 1;
+      transform: scale(0.92) rotate(-8deg);
+      filter: blur(0);
+    }
+    84% {
+      opacity: 1;
+      transform: scale(1.05) rotate(-9.5deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(-9deg);
+    }
+  }
+}
+
+/* ---------- Reduced Motion Guarantees ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .card-flip-stage[data-rarity="UR"]::before,
+  .card-flipper,
+  .card-back,
+  .card-back-astrolabe,
+  .card-back-shimmer,
+  .character-card,
+  .character-card::after,
+  .character-card .card-copy .talents > *,
+  .trait-rare b,
+  .new-seal,
+  .character-card.foil .foil-sheath,
+  .character-card.foil .foil-sheath::before,
+  .character-card.foil .foil-sheath::after,
+  .card-flip-stage.swipe-reset {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .character-card {
+    transform: none !important;
+  }
+
+  .character-card .card-copy .talents > *,
+  .trait-rare b {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .new-seal {
+    opacity: 1 !important;
+    transform: rotate(-9deg) !important;
+  }
+}
+
+/* ---------- Responsive Fit (Mobile & Short Viewports) ---------- */
+@media (max-width: 779px) {
+  .card-flip-stage[data-rarity="UR"]::before {
+    inset: -3% -7%;
+    filter: blur(14px);
+    opacity: 0.56;
+  }
+}
+
+@media (max-width: 380px) {
+  .card-flip-stage {
+    width: min(100%, 310px);
+  }
+  .new-seal {
+    top: 28px;
+    right: 14px;
+  }
+  .card-back-medallion {
+    width: 82px;
+    height: 82px;
+  }
+  .card-back-seal {
+    width: 48px;
+    height: 48px;
+    font-size: 1.12rem;
+  }
+}
+
+@media (max-height: 720px) {
+  .card-flip-stage {
+    width: min(100%, 285px);
+  }
+  .new-seal {
+    top: 26px;
+    right: 15px;
+    min-width: 34px;
+    height: 28px;
+    font-size: 0.68rem;
+  }
+  .card-back-medallion {
+    width: 78px;
+    height: 78px;
+  }
+  .card-back-seal {
+    width: 46px;
+    height: 46px;
+    font-size: 1.08rem;
+  }
+  .card-back-motto.top { top: 16px; }
+  .card-back-motto.bottom { bottom: 16px; }
+}
+
+/* ---------- UR Solid Liquid Holographic Foil Sheath & Top-to-Bottom Dissolve ---------- */
+.character-card .foil-sheath {
+  display: none;
+}
+
+.character-card.foil .foil-sheath {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(115deg, #ff3d7f, #ff9f0a, #ffd60a, #22d39a, #2f9bff, #a855f7, #ff3d7f) 0 0 / 300% 300%;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.72),
+    inset 0 0 28px rgba(255, 255, 255, 0.34);
+}
+
+.character-card.foil .foil-sheath::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #ffffff 0 1.2px, transparent 1.7px) 0 0 / 14px 14px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.5px) 7px 7px / 14px 14px;
+  mix-blend-mode: screen;
+}
+
+.character-card.foil .foil-sheath::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(106deg, transparent 38%, rgba(255, 255, 255, 0.86) 50%, transparent 62%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .character-card.foil .foil-sheath {
+    animation: ur-foil-flow 1.45s linear infinite;
+  }
+  .character-card.foil .foil-sheath::before {
+    animation: ur-foil-glitter 0.85s steps(3) infinite;
+  }
+  .character-card.foil .foil-sheath::after {
+    animation: ur-foil-sheen 1.25s ease-in-out infinite;
+  }
+
+  .character-card.foil.dissolve .foil-sheath {
+    -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--foil-wipe) - 6%), #000 calc(var(--foil-wipe) + 5%));
+    mask-image: linear-gradient(180deg, transparent calc(var(--foil-wipe) - 6%), #000 calc(var(--foil-wipe) + 5%));
+    animation: ur-foil-flow 1.45s linear infinite, ur-foil-wipe 1.12s linear forwards;
+  }
+
+  /* Blinding glowing burn frontier riding along the melting foil edge */
+  .character-card.foil.dissolve .foil-sheath::after {
+    inset: 0;
+    top: calc(var(--foil-wipe) - 10px);
+    bottom: auto;
+    height: 20px;
+    background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.98) 46%, rgba(255, 224, 128, 0.92) 72%, transparent 100%);
+    box-shadow: 0 0 16px #ffffff, 0 0 30px rgba(255, 112, 184, 0.88);
+    animation: none;
+  }
+
+  @keyframes ur-foil-flow {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 300% 300%; }
+  }
+  @keyframes ur-foil-glitter {
+    50% { opacity: 0.42; }
+  }
+  @keyframes ur-foil-sheen {
+    0% { transform: translateX(-62%); }
+    100% { transform: translateX(62%); }
+  }
+  @keyframes ur-foil-wipe {
+    0% { --foil-wipe: -8%; }
+    100% { --foil-wipe: 108%; }
+  }
+}
+
+/* ---------- Ceremony Hold & Physical Card Swipe Physics ---------- */
+.card-flip-stage.is-held,
+.card-flip-stage.hold,
+.character-card.is-held,
+.character-card.hold {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card-flip-stage.is-swiping {
+  transform: translate3d(var(--swipe-x, 0px), var(--swipe-y, 0px), 0) rotate(var(--swipe-angle, 0deg));
+  transition: none !important;
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.card-flip-stage.is-swiping .character-card {
+  animation: none !important;
+  pointer-events: none;
+}
+
+.card-flip-stage.swipe-reset {
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  transition: transform 200ms cubic-bezier(0.18, 0.82, 0.28, 1);
+}

@@ -1,0 +1,11 @@
+/100bcards-main/
+/outputs/*
+!/outputs/literature-roster-20261203/
+bin/
+obj/
+node_modules/
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
